@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar as CalendarIcon,
@@ -31,6 +32,10 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   initialServiceId,
   onClose,
 }) => {
+  const searchParams = useSearchParams();
+  const queryService = searchParams?.get("service") || searchParams?.get("serviceId");
+  const effectiveServiceId = initialServiceId || queryService;
+
   // Wizard steps: 1: Services, 2: Date & Time, 3: Details, 4: Confirm, 5: Success
   const [currentStep, setCurrentStep] = useState<number>(1);
 
@@ -62,17 +67,36 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
     whatsappUrl: string;
   } | null>(null);
 
-  // Pre-select service if provided via props
+  // Pre-select service if provided via props or query params
   useEffect(() => {
-    if (initialServiceId) {
-      const found = servicesData
-        .flatMap((c) => c.items)
-        .find((i) => i.id === initialServiceId);
+    if (effectiveServiceId) {
+      const normalized = decodeURIComponent(effectiveServiceId).toLowerCase().trim();
+      let matchedCategory = "";
+      let found: ServiceItem | undefined;
+
+      for (const cat of servicesData) {
+        const item = cat.items.find(
+          (i) =>
+            i.id.toLowerCase() === normalized ||
+            i.name.toLowerCase() === normalized ||
+            i.id.toLowerCase().replace(/[^a-z0-9]/g, "") === normalized.replace(/[^a-z0-9]/g, "") ||
+            i.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalized.replace(/[^a-z0-9]/g, "")
+        );
+        if (item) {
+          found = item;
+          matchedCategory = cat.id;
+          break;
+        }
+      }
+
       if (found) {
         setSelectedServices([found]);
+        if (matchedCategory) {
+          setSelectedCategory(matchedCategory);
+        }
       }
     }
-  }, [initialServiceId]);
+  }, [effectiveServiceId]);
 
   // Set default date to tomorrow on load
   useEffect(() => {
@@ -283,6 +307,25 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
               </div>
             </div>
 
+            {/* Prefilled Service Alert Banner */}
+            {effectiveServiceId && selectedServices.length > 0 && (
+              <div className="p-3.5 bg-accent/10 border border-accent/30 rounded-[var(--radius)] flex items-center justify-between gap-3 text-xs text-primary">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
+                  <span>
+                    Selected from menu: <strong className="font-semibold text-primary">{selectedServices[0].name}</strong> ({selectedServices[0].price}). You can choose date &amp; time or add more treatments.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedServices([])}
+                  className="text-[11px] text-accent hover:underline shrink-0 font-medium"
+                >
+                  Clear Selection
+                </button>
+              </div>
+            )}
+
             {/* Category Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
               <button
@@ -343,11 +386,14 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                       )}
                     </div>
 
-                    <div className="text-right shrink-0">
+                    <div className="text-right shrink-0 flex items-center gap-2">
                       <span className="font-serif font-semibold text-primary text-base">
                         {service.prefix ? `${service.prefix} ` : ""}
                         {service.price}
                       </span>
+                      {isSelected && (
+                        <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
+                      )}
                     </div>
                   </div>
                 );

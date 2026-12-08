@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import BookingWizard from "./BookingWizard";
@@ -66,10 +66,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <X className="w-5 h-5" />
             </button>
 
-            <BookingWizard
-              initialServiceId={initialServiceId}
-              onClose={onClose}
-            />
+            <Suspense fallback={null}>
+              <BookingWizard
+                initialServiceId={initialServiceId}
+                onClose={onClose}
+              />
+            </Suspense>
           </motion.div>
         </div>
       )}

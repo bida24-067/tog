@@ -1,15 +1,24 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Container from "@/components/ui/Container";
 import BookingWizard from "@/components/booking/BookingWizard";
 import { siteConfig } from "@/data/site";
-import { Phone, MapPin, Clock, CalendarCheck } from "lucide-react";
+import { Phone, MapPin, CalendarCheck } from "lucide-react";
 
 export const metadata = {
   title: "Book an Appointment",
   description: "Schedule your nail care, brows, lashes, facials, or massage at Touch Of Glow in Gaborone with real-time calendar syncing.",
 };
 
-export default function BookPage() {
+interface BookPageProps {
+  searchParams?: {
+    service?: string;
+    serviceId?: string;
+  };
+}
+
+export default function BookPage({ searchParams }: BookPageProps) {
+  const initialServiceId = searchParams?.service || searchParams?.serviceId;
+
   return (
     <div className="pt-32 sm:pt-40 pb-24 bg-[#FDFBF7]">
       <Container>
@@ -28,7 +37,15 @@ export default function BookPage() {
 
         {/* The 5-Step Interactive Booking Wizard */}
         <div className="mb-16">
-          <BookingWizard />
+          <Suspense
+            fallback={
+              <div className="w-full max-w-4xl mx-auto bg-white rounded-[var(--radius)] shadow-xl border border-[#ded9cb] p-12 text-center text-xs text-primary/60">
+                Loading reservation system...
+              </div>
+            }
+          >
+            <BookingWizard initialServiceId={initialServiceId} />
+          </Suspense>
         </div>
 
         {/* Quick Assistance Information Strip */}

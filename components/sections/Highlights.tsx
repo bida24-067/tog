@@ -4,9 +4,10 @@ import Container from "@/components/ui/Container";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import { getWhatsAppBookingUrl } from "@/data/site";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 
 interface HighlightItem {
+  id: string;
   category: string;
   name: string;
   price: string;
@@ -17,18 +18,21 @@ interface HighlightItem {
 
 const signatureHighlights: HighlightItem[] = [
   {
+    id: "gel-extensions-short-med",
     category: "Nails",
     name: "Gel Extensions / Tips (short/medium)",
     price: "P250",
     description: "Flawless nail enhancements sculpted to your natural length with long-lasting gel finish.",
   },
   {
+    id: "microshading",
     category: "Brows",
     name: "Microshading (Semi-Permanent)",
     price: "P2000",
     description: "Gradient ombre powdered brow effect providing effortless definition that lasts 1-3 years.",
   },
   {
+    id: "hot-stone-full-body",
     category: "Massage",
     name: "Hot Stone Full Body Massage",
     price: "P550",
@@ -36,6 +40,7 @@ const signatureHighlights: HighlightItem[] = [
     description: "Warm basalt stones melt away tension, improving circulation and restoring total serenity.",
   },
   {
+    id: "deep-cleanse",
     category: "Facials",
     name: "Deep Cleanse Facial",
     price: "P300",
@@ -83,22 +88,36 @@ export const Highlights: React.FC = () => {
                     )}
                   </div>
 
-                  <h3 className="font-serif text-xl sm:text-2xl text-primary font-medium mb-3 leading-snug group-hover:text-accent transition-colors">
+                  <Link
+                    href={`/book?service=${item.id}`}
+                    className="font-serif text-xl sm:text-2xl text-primary font-medium mb-3 leading-snug group-hover:text-accent transition-colors block hover:underline"
+                  >
                     {item.name}
-                  </h3>
+                  </Link>
 
                   <p className="text-xs text-primary/75 leading-relaxed font-light mb-6">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="pt-6 border-t border-primary/10 flex items-baseline justify-between">
-                  <span className="text-[10px] uppercase tracking-wider font-sans text-primary/60 font-medium">
-                    {item.prefix || "Fixed Price"}
-                  </span>
-                  <span className="font-serif text-2xl font-semibold text-primary">
-                    {item.price}
-                  </span>
+                <div className="pt-6 border-t border-primary/10 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wider font-sans text-primary/60 font-medium block">
+                      {item.prefix || "Fixed Price"}
+                    </span>
+                    <span className="font-serif text-2xl font-semibold text-primary">
+                      {item.price}
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/book?service=${item.id}`}
+                    className="inline-flex items-center gap-1.5 text-[11px] uppercase font-sans font-semibold tracking-wider text-accent py-1.5 px-3 rounded-full border border-accent/40 bg-white hover:bg-accent hover:text-white transition-all shadow-sm"
+                    aria-label={`Book ${item.name}`}
+                  >
+                    <span>Book</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
             </Reveal>
